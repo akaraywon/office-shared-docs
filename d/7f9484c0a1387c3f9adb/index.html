@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="office-share" content="6dd3d0a8f62f37870a3e"><meta property="og:type" content="article"><meta property="og:title" content="홈 화면 개편 시안 4종 눌러 보기"><meta property="og:description" content="화면 시안">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>홈 화면 개편 시안 4종 눌러 보기</title>
+<link rel="icon" href="data:,">
+<style>
+/* 배치: 시안 조작 줄 → 고른 시안 설명 → 화면 틀(상단바 · 왼쪽 메뉴 · 홈 본문) → 겹치는 곳 · 비교 · 추천 · 고르기.
+   색 · 글자 크기 · 모서리는 지금 앱(design-tokens.css)의 값을 그대로 씀. 새로 필요한 값은 큰 숫자용 32px 하나뿐임 */
+:root{color-scheme:light;--bg:#f1f5f8;--sf:#fff;--sf2:#f8fafc;--sf3:#e9f0f5;--line:#d4e0e8;--line2:#e2e8f0;--line3:#b9cddd;--faint:#94a3b8;--muted:#5a6f80;--ink2:#40596a;--ink:#253e50;--strong:#173b52;--pri:#315d78;--pri-t:#1d5f91;--pri-s:#e3eefa;--pri-tint:#c7dcef;--cta:#2563eb;--cta-s:#dbeafe;--ok:#1f6b45;--ok-s:#e3f3ea;--warn:#8a5a12;--warn-m:#d29a3a;--warn-s:#fbf2df;--hold:#6a3d99;--hold-s:#efe6fa;--chart:#2a6fb5;--seq:#cfe0f0;--on-dark:#c4d5e0;--dup:#c2410c;
+--sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#dfe7ed;color:var(--ink);font:14px/1.55 var(--sans);word-break:keep-all;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+p,h1,h2,h3,ul{margin:0}ul{padding:0;list-style:none}
+:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
+.sp{flex:1}
+.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* 시안 조작 줄 */
+.stage-bar{position:sticky;top:0;z-index:5;background:var(--strong);color:#fff;padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+.stage-bar h1{font-size:16px;font-weight:800}
+.stage-bar h1 small{font-size:12px;font-weight:600;color:var(--on-dark);margin-left:8px}
+.stage-bar fieldset{border:0;margin:0;padding:0;display:flex;align-items:center;gap:8px}
+.stage-bar legend{float:left;font-size:12px;color:var(--on-dark);padding:0;margin-right:2px}
+.seg{display:flex;border:1px solid #557388;border-radius:6px;overflow:hidden}
+.seg label{display:inline-flex;align-items:center;color:#e6eef3;height:30px;padding:0 12px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.seg label+label{border-left:1px solid #557388}
+/* 시안과 화면 폭은 라디오로 고름. 스크립트가 없는 곳(오피스 미리보기)에서도 바뀜 */
+.rk{position:fixed;top:0;left:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+#rv0:checked~.stage-bar label[for=rv0],#rv1:checked~.stage-bar label[for=rv1],#rv2:checked~.stage-bar label[for=rv2],#rv3:checked~.stage-bar label[for=rv3],#rv4:checked~.stage-bar label[for=rv4],
+#rw-wide:checked~.stage-bar label[for=rw-wide],#rw-now:checked~.stage-bar label[for=rw-now],#rw-phone:checked~.stage-bar label[for=rw-phone]{background:#fff;color:var(--strong)}
+#rv0:focus-visible~.stage-bar label[for=rv0],#rv1:focus-visible~.stage-bar label[for=rv1],#rv2:focus-visible~.stage-bar label[for=rv2],#rv3:focus-visible~.stage-bar label[for=rv3],#rv4:focus-visible~.stage-bar label[for=rv4],
+#rw-wide:focus-visible~.stage-bar label[for=rw-wide],#rw-now:focus-visible~.stage-bar label[for=rw-now],#rw-phone:focus-visible~.stage-bar label[for=rw-phone]{outline:2px solid #fff;outline-offset:-4px}
+
+/* 고른 시안 설명 */
+#rv0:checked~#b0,#rv1:checked~#b1,#rv2:checked~#b2,#rv3:checked~#b3,#rv4:checked~#b4{display:grid}
+.brief{display:none;grid-template-columns:minmax(220px,300px) minmax(0,1fr) auto;gap:8px 24px;align-items:center;background:var(--sf);border-bottom:1px solid var(--line);padding:12px 20px}
+.brief h2{font-size:18px;font-weight:800;color:var(--strong)}
+.brief .br-t p{font-size:13px;color:var(--ink2)}
+.brief ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 20px;font-size:12px;color:var(--ink2)}
+.brief li{padding-left:10px;border-left:2px solid var(--pri-tint)}
+@media(max-width:900px){.brief{grid-template-columns:minmax(0,1fr)}.brief ul{grid-template-columns:minmax(0,1fr)}}
+
+/* 공통 부품 */
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--sf);color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap;text-decoration:none;flex:none}
+.b:hover{background:var(--sf3)}
+.b.pri{background:var(--cta);border-color:var(--cta);color:#fff;font-size:14px}.b.pri:hover{background:#1d4ed8}
+.b.out{border-color:var(--cta);color:var(--cta)}
+.b.gh{border-color:transparent;background:transparent;color:var(--pri-t)}.b.gh:hover{background:var(--pri-s)}
+.b.wo{background:transparent;border-color:#8fb0c4;color:#fff}.b.wo:hover{background:rgba(255,255,255,.12)}
+.b.sm{height:28px;padding:0 10px;font-size:12px}
+.b.ic{width:28px;padding:0}
+.bd{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap;flex:none}
+.bd.wait{background:var(--warn-s);color:var(--warn)}.bd.run{background:var(--pri-s);color:var(--pri-t)}.bd.ok{background:var(--ok-s);color:var(--ok)}.bd.rev{background:var(--hold-s);color:var(--hold)}.bd.tag{background:var(--sf3);color:var(--ink2);border-radius:4px}
+.cd{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.cd-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-height:28px}
+.cd-h h2{font-size:16px;font-weight:800;color:var(--strong);letter-spacing:-.02em;white-space:nowrap}
+.cnt,.m{font-size:12px;color:var(--muted)}
+.t{font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--pri-t);text-decoration:none;white-space:nowrap}
+.more:hover{text-decoration:underline}
+.sel{display:inline-flex;align-items:center;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--sf);font-size:12px;color:var(--ink2);white-space:nowrap}
+textarea{display:block;width:100%;border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--sf);resize:none;font-size:14px;line-height:1.5}
+textarea::placeholder,input::placeholder{color:var(--faint)}
+.seg2{display:flex;flex-wrap:wrap;gap:6px}
+.seg2 button{height:28px;padding:0 10px;border:1px solid var(--line);border-radius:14px;background:var(--sf);font-size:12px;font-weight:700;color:var(--ink2)}
+.seg2 button[aria-pressed=true]{background:var(--pri-s);border-color:var(--pri-tint);color:var(--pri-t)}
+/* 줄: 결재 · 파일 · 흐름 · 프로젝트 */
+.ar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line2)}
+.ar:first-child,.fr:first-child,.fw:first-child,.pr:first-child,.pm:first-child{border-top:0}
+.fr{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line2)}
+.fr .tl{display:flex;align-items:center;gap:6px;min-width:0}
+.fw{display:grid;grid-template-columns:44px auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line2);font-size:13px}
+.fw time{font:12px var(--mono);color:var(--muted)}
+.fw .t{font-weight:600}
+.pr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.35fr) minmax(0,1.15fr) 52px;gap:6px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line2)}
+.pr .w{font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg{display:grid;grid-template-columns:minmax(0,1fr) 40px auto;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.pg b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.pb{height:6px;border-radius:3px;background:var(--sf3);overflow:hidden}
+.pb i{display:block;height:100%;border-radius:3px;background:var(--pri)}
+.stp{display:flex;flex-wrap:wrap;gap:4px}
+.stp span{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:11px;background:var(--sf3);font-size:12px;color:var(--muted);white-space:nowrap}
+.stp span.on{background:var(--pri-s);color:var(--pri-t);font-weight:700}
+.pm{display:grid;gap:4px;padding:9px 0;border-top:1px solid var(--line2)}
+.pm .pg{grid-template-columns:minmax(0,1fr) auto}.pm .pg b{min-width:40px}
+.idle{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding-top:10px;border-top:1px solid var(--line2);font-size:12px;color:var(--muted)}
+.pager{display:flex;align-items:center;gap:4px;padding-top:10px;border-top:1px solid var(--line2);font-size:12px;color:var(--muted)}
+.pager b,.pager span.n{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--sf);color:var(--ink2);font-weight:700}
+.pager b{background:var(--pri);border-color:var(--pri);color:#fff}
+/* 요청 입력 */
+.ask{display:flex;flex-direction:column;gap:10px}
+.ask .cd-h{margin-bottom:0}
+.ask textarea{flex:1;min-height:96px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.tools .b.gh:not(.ic){padding:0 6px}
+.send{display:flex;align-items:center;gap:10px}
+
+/* 화면 틀 */
+.stage{padding:20px;overflow-x:auto}
+.app{container-type:inline-size;margin:0 auto;height:874px;background:var(--bg);border-radius:12px;box-shadow:0 8px 28px rgba(23,59,82,.18);overflow:hidden}
+.app{width:1272px}#rw-wide:checked~.stage .app{width:1440px}#rw-phone:checked~.stage .app{width:360px;height:760px}
+.shell{display:grid;grid-template-columns:214px minmax(0,1fr);grid-template-rows:48px minmax(0,1fr);height:100%}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:4px;padding:0 16px;background:var(--sf);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:var(--strong);white-space:nowrap}
+.logo span{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--strong);color:#fff;font-size:11px}
+.tb{position:relative;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 8px;border-radius:6px;font-size:12px;color:var(--ink2);white-space:nowrap}
+.tb b{display:grid;place-items:center;min-width:18px;height:16px;padding:0 4px;border-radius:8px;background:#dc2626;color:#fff;font-size:11px}
+.nav{padding:10px 12px;border-right:1px solid var(--line);background:var(--sf2);overflow:hidden}
+.nav p{margin:10px 0 2px;padding:0 8px;font-size:12px;color:var(--muted)}
+.nav a{display:flex;align-items:center;gap:8px;height:31px;padding:0 10px;border-radius:6px;font-size:13px;color:var(--ink2)}
+.nav a.on{background:var(--sf3);color:var(--strong);font-weight:800}
+.nav a b{margin-left:auto;display:grid;place-items:center;min-width:20px;height:18px;padding:0 5px;border-radius:9px;background:var(--pri-s);color:var(--pri-t);font-size:11px}
+.main{overflow:auto;padding:16px 24px 32px;scroll-behavior:smooth}
+.vw{display:none}
+#rv0:checked~.stage #v0,#rv1:checked~.stage #v1,#rv2:checked~.stage #v2,#rv3:checked~.stage #v3,#rv4:checked~.stage #v4{display:block}
+/* 겹침 번호(지금 홈에서만 보임) */
+.dp{display:none;place-items:center;width:18px;height:18px;border-radius:9px;background:var(--dup);color:#fff;font:800 11px/1 var(--sans);font-style:normal;flex:none;margin-left:2px}
+#rv0:checked~.stage .dp,.doc .dp{display:inline-grid}
+
+/* 지금 홈 */
+#v0>*{margin-bottom:16px}
+.v0-head{display:flex;justify-content:space-between;gap:16px;font-size:12px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ta0{height:92px;border:1px solid var(--line);border-radius:6px;padding:10px 12px;color:var(--faint);margin:10px 0}
+.wf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--line2)}
+.v0-duo{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
+.f0{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line2)}
+.sv{padding:10px 0;border-top:1px solid var(--line2);display:grid;gap:2px}
+.sv .pg{grid-template-columns:minmax(0,1fr) 36px}
+.fold{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fold h2{font-size:18px;font-weight:800;color:var(--strong)}
+
+/* 시안 1 결정 우선형 */
+.sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:12px}
+.sum h2{font-size:18px;font-weight:800;color:var(--strong);letter-spacing:-.02em}
+.sum p{font-size:13px;color:var(--muted)}
+.sum b{color:var(--ink);font-variant-numeric:tabular-nums}
+.g-a{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.dec{display:flex;flex-direction:column;background:var(--strong);border-radius:10px;padding:16px;color:#fff;min-width:0}
+.dec-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 20px;align-items:center;margin-bottom:12px}
+.dec-l{font-size:13px;font-weight:700;color:var(--on-dark)}
+.dec-n{font-size:14px;font-weight:700;line-height:1.15}
+.dec-n b{font-size:32px;font-weight:800;margin-right:3px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.dec-s{font-size:12px;color:var(--on-dark);line-height:1.5}
+.dec ul{background:var(--sf);border-radius:8px;padding:2px 12px;color:var(--ink)}
+.dec-f{margin-top:10px;font-size:12px;color:var(--on-dark)}
+#v1>.cd{margin-bottom:16px}
+
+/* 시안 2 현황판형 */
+.cmd{display:flex;align-items:center;gap:8px;background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px;margin-bottom:16px}
+.cmd input{flex:1;min-width:0;height:34px;border:0;background:transparent;font-size:14px;outline:0}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.k{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:end;background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.k .l{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--muted)}
+.k .v{font-size:32px;font-weight:800;color:var(--strong);line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.k .v small{font-size:14px;font-weight:700;margin-left:2px;letter-spacing:0}
+.k .s{grid-column:1/-1;font-size:12px;color:var(--muted)}
+.k.hot{box-shadow:inset 3px 0 0 var(--warn-m)}
+.spk{display:flex;align-items:flex-end;gap:2px;height:30px}
+.spk i{width:6px;border-radius:2px 2px 0 0;background:var(--seq)}
+.spk i:last-child{background:var(--chart)}
+.meter{width:64px;height:6px;border-radius:3px;background:var(--sf3);overflow:hidden;margin-bottom:10px}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--pri)}
+.g-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px 10px;align-items:end;height:132px;padding:4px 0 0;border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:2px;font-size:12px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.bar i{width:100%;max-width:24px;border-radius:4px 4px 0 0;background:var(--seq)}
+.bar:hover i{background:var(--pri-tint)}
+.bar.today i,.bar.today:hover i{background:var(--chart)}
+.axis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;padding-top:4px;font-size:12px;color:var(--muted);text-align:center}
+.axis .today{color:var(--ink);font-weight:700}
+.tally{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:12px;font-size:12px;color:var(--muted)}
+.tally b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* 시안 3 요청 시작형 */
+.hero{max-width:760px;margin:24px auto 28px;text-align:center}
+.hero .d{font-size:13px;color:var(--muted);margin-bottom:4px}
+.hero h2{font-size:24px;font-weight:800;color:var(--strong);letter-spacing:-.03em;margin-bottom:16px}
+.big{background:var(--sf);border:1px solid var(--line3);border-radius:16px;padding:14px 16px;text-align:left;box-shadow:0 8px 24px rgba(20,45,70,.10)}
+.big textarea{border:0;outline:0;padding:12px 0 8px;font-size:16px;min-height:92px;background:transparent}
+.big .tools{padding-top:10px;border-top:1px solid var(--line2);gap:6px}
+.ex{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+.ex button{height:28px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:var(--sf2);font-size:12px;color:var(--ink2)}
+.g-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fm{display:grid;gap:1px;padding:9px 0;border-top:1px solid var(--line2)}
+.fm:first-child{border-top:0}
+.foot3{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:16px;font-size:12px;color:var(--muted)}
+.foot3 b{color:var(--ink)}
+
+/* 시안 4 흐름 타임라인형 */
+.g-r{display:grid;grid-template-columns:minmax(0,1fr) 332px;gap:16px;align-items:start}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:4px 0 12px}
+.day{display:grid;gap:0;justify-items:center;padding:7px 2px;border:1px solid var(--line2);border-radius:8px;background:var(--sf2);font-size:12px;color:var(--muted)}
+.day b{font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.day[aria-pressed=true]{background:var(--strong);border-color:var(--strong);color:var(--on-dark)}
+.day[aria-pressed=true] b{color:#fff}
+.tl-g{margin:14px 0 8px;font-size:12px;font-weight:700;color:var(--muted)}
+.tl-i{display:grid;grid-template-columns:44px 14px minmax(0,1fr);gap:0 10px}
+.tl-i time{padding-top:11px;font:12px var(--mono);color:var(--muted);text-align:right}
+.tl-d{position:relative}
+.tl-d::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:2px;background:var(--line2)}
+.tl-d::after{content:"";position:absolute;left:2px;top:14px;width:10px;height:10px;border-radius:5px;background:var(--pri);box-shadow:0 0 0 3px var(--sf)}
+.tl-i.wait .tl-d::after{background:var(--warn-m)}
+.tl-c{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;margin-bottom:8px;padding:9px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--sf)}
+.tl-i.wait .tl-c{border-color:#ead9b0;background:#fffcf5}
+.tl-c .hd{display:flex;align-items:center;gap:8px;min-width:0}
+.rail{display:grid;gap:12px;position:sticky;top:0}
+.rail .cd{padding:14px}
+.rail .ask textarea{min-height:72px}
+.rail .tools .b span{display:none}.rail .tools .b{width:28px;padding:0}
+.mini-dec{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--strong);border-radius:10px;padding:14px;color:#fff}
+.mini-dec p{font-size:12px;color:var(--on-dark)}
+.mini-dec .dec-n b{font-size:24px}
+
+/* 좁은 화면 */
+@container (max-width:700px){
+ .shell{grid-template-columns:minmax(0,1fr)}.nav,.hs{display:none}.main{padding:12px 12px 24px}
+ .g-a,.g-2,.g-3,.g-r,.v0-duo{grid-template-columns:minmax(0,1fr)}
+ .kp{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pr{grid-template-columns:minmax(0,1fr) auto}.pr-s{grid-column:1/-1;grid-row:2}.pr-w{grid-column:1/-1;grid-row:3}
+ .dec-h{grid-template-columns:minmax(0,1fr) auto}.dec-s{grid-column:1/-1;grid-row:2}
+ .fr{grid-template-columns:minmax(0,1fr) auto auto}.fr>.bd{display:none}
+ .fw{grid-template-columns:44px minmax(0,1fr)}.fw .bd,.fw .m{display:none}
+ .wf{grid-template-columns:minmax(0,1fr) auto}.wf>*:nth-child(2),.wf>*:nth-child(3),.wf>*:nth-child(4){grid-column:1/-1}
+ .f0{grid-template-columns:minmax(0,1fr)}
+ .rail{position:static}.hero{margin:12px auto 20px}.hero h2{font-size:21px}
+ .cmd{flex-wrap:wrap}.cmd input{flex-basis:100%;order:-1}
+ .tl-i{grid-template-columns:40px 12px minmax(0,1fr);gap:0 6px}.tl-c{grid-template-columns:minmax(0,1fr)}
+ .v0-head .slogan,.cd-h .cnt{display:none}
+}
+
+/* 아래 문서 */
+.doc{max-width:1180px;margin:0 auto;padding:4px 20px 72px}
+.doc section{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:16px}
+.doc h2{font-size:18px;font-weight:800;color:var(--strong);margin-bottom:4px}
+.doc .lead{color:var(--ink2);margin-bottom:12px;max-width:78ch}
+.doc p+p{margin-top:8px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+thead th{font-size:12px;color:var(--muted);font-weight:700;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody th{font-weight:700;color:var(--strong);white-space:nowrap}
+.cmp td,.cmp th{min-width:132px}
+.cmp .rec{background:#f5f9fe}
+.cmp thead .rec{color:var(--pri-t)}
+.num{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink)}
+.opts{display:grid;gap:6px;margin:12px 0;padding:14px 16px;border-radius:8px;background:var(--sf2);border:1px solid var(--line2)}
+.opts p{margin:0}
+.opts .why{padding-top:8px;border-top:1px solid var(--line2);color:var(--ink2)}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:800px){.pick{grid-template-columns:minmax(0,1fr)}}
+.pick fieldset{border:0;padding:0;margin:0 0 14px;display:grid;gap:6px}
+.pick legend{font-size:13px;font-weight:700;color:var(--strong);padding:0;margin-bottom:6px}
+.pick label{display:flex;align-items:flex-start;gap:8px;font-size:13px}
+.pick input[type=radio],.pick input[type=checkbox]{margin-top:3px;accent-color:var(--pri)}
+.pick-out{min-height:84px;padding:12px;border:1px dashed var(--line3);border-radius:8px;background:var(--sf2);font-size:13px;margin-bottom:10px}
+.note{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<input class="rk" type="radio" name="rv" id="rv0" aria-label="지금 홈"><input class="rk" type="radio" name="rv" id="rv1" aria-label="시안 1 결정 우선형" checked><input class="rk" type="radio" name="rv" id="rv2" aria-label="시안 2 현황판형"><input class="rk" type="radio" name="rv" id="rv3" aria-label="시안 3 요청 시작형"><input class="rk" type="radio" name="rv" id="rv4" aria-label="시안 4 흐름 타임라인형">
+<input class="rk" type="radio" name="rw" id="rw-wide" aria-label="넓은 화면 1440"><input class="rk" type="radio" name="rw" id="rw-now" aria-label="지금 창 1272" checked><input class="rk" type="radio" name="rw" id="rw-phone" aria-label="휴대폰 360">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><path d="m21 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</defs></svg>
+
+<header class="stage-bar">
+ <h1>홈 화면 개편 시안<small>REQ-270101-006 · 2027-01-01</small></h1>
+ <fieldset><legend>시안</legend><div class="seg"><label for="rv0">지금 홈</label><label for="rv1">1 결정 우선</label><label for="rv2">2 현황판</label><label for="rv3">3 요청 시작</label><label for="rv4">4 흐름 타임라인</label></div></fieldset>
+ <fieldset><legend>화면 폭</legend><div class="seg"><label for="rw-wide">넓은 화면 1440</label><label for="rw-now">지금 창 1272</label><label for="rw-phone">휴대폰 360</label></div></fieldset>
+</header>
+<div class="brief" id="b0"><div class="br-t"><h2>지금 홈</h2><p>구역 7개가 같은 무게로 쌓여 있고, 같은 일을 하는 자리가 여러 곳입니다.</p></div><ul><li>주황 번호가 겹치는 기능입니다. 같은 번호끼리 같은 일을 합니다.</li><li>첫 화면에는 요청 입력과 워크플로우만 보이고, 결재 14건은 종 아이콘 숫자뿐입니다.</li><li>파일 한 줄마다 버튼 3개, 종류 칩 11개가 같은 모양으로 놓여 있습니다.</li></ul><span></span></div>
+<div class="brief" id="b1"><div class="br-t"><h2>시안 1 · 결정 우선형 (Decision-first)</h2><p>대표가 결재할 일을 가장 크게 두고, 요청 입력을 그 옆에 둡니다.</p></div><ul><li>먼저 보이는 것: 결재 대기 14건과 요청 입력</li><li>합친 것: 워크플로우 진행 현황과 서비스 현황을 「진행 중인 일」로, 이력과 타임라인을 「오늘의 흐름」으로</li><li>맞는 쓰임: 밀린 결재를 먼저 처리하고 새 지시를 내리는 날</li></ul><a class="b out" href="#pick" data-choose="1">이 시안 고르기</a></div>
+<div class="brief" id="b2"><div class="br-t"><h2>시안 2 · 현황판형 (Dashboard)</h2><p>숫자 4개로 상황을 먼저 보여 주고, 같은 크기 카드 4개로 정리합니다.</p></div><ul><li>먼저 보이는 것: 결재 대기 · 진행 중 · 오늘 접수 · 작업 중 직원</li><li>줄인 것: 요청 입력을 한 줄로, 우리 팀 사무실을 숫자 하나로</li><li>맞는 쓰임: 전체 상황을 숫자로 먼저 훑는 날. 지금 화면 규칙과 가장 잘 맞음</li></ul><a class="b out" href="#pick" data-choose="2">이 시안 고르기</a></div>
+<div class="brief" id="b3"><div class="br-t"><h2>시안 3 · 요청 시작형 (Ask-first)</h2><p>큰 요청 입력창 하나를 가운데 두고, 나머지는 3건씩만 보여 줍니다.</p></div><ul><li>먼저 보이는 것: 요청 입력창</li><li>줄인 것: 결재 · 진행 · 공유 파일을 3건씩으로, 이력과 직원은 숫자 한 줄로</li><li>맞는 쓰임: 홈을 주로 새 지시를 내리는 곳으로 쓸 때. 한 화면에 모두 들어옴</li></ul><a class="b out" href="#pick" data-choose="3">이 시안 고르기</a></div>
+<div class="brief" id="b4"><div class="br-t"><h2>시안 4 · 흐름 타임라인형 (Timeline)</h2><p>오늘 일어난 일을 시간순 한 줄기로 합치고, 오른쪽에 요약을 고정합니다.</p></div><ul><li>먼저 보이는 것: 오늘의 흐름과 그 안의 결재 대기</li><li>합친 것: 일일 업무진행이력, 최근 업무 타임라인, 결재 표시를 한 목록으로</li><li>맞는 쓰임: 직원이 한 일을 따라가며 그 자리에서 결재할 때</li></ul><a class="b out" href="#pick" data-choose="4">이 시안 고르기</a></div>
+
+<div class="stage"><div class="app" id="app"><div class="shell">
+ <header class="top">
+  <b class="logo"><span>AI</span>My AI Office</b><span class="sp"></span>
+  <span class="tb hs">? 도움말<i class="dp">6</i></span><span class="tb hs">단축키</span><span class="tb hs"><svg class="i"><use href="#i-search"/></svg>검색</span>
+  <span class="tb"><svg class="i"><use href="#i-bell"/></svg><b>14</b><i class="dp">2</i></span><span class="tb">＋ 업무지시<i class="dp">1</i></span><span class="tb hs">새로고침<i class="dp">6</i></span><span class="tb hs">설정</span>
+ </header>
+ <nav class="nav" aria-label="왼쪽 메뉴(줄여서 그림)">
+  <a class="on"><svg class="i"><use href="#i-home"/></svg>홈</a>
+  <p>① 스펙정의</p><a>신규아이디어<i class="dp">1</i></a><a>요구사항정의</a><a>기획안작성</a><a>기능명세작성</a><a>디자인 시안</a><a>신규프로젝트<i class="dp">1</i></a>
+  <p>② 구현</p><a>프로젝트작업실</a>
+  <p>③ 검증</p><a>검증</a><a>QA</a>
+  <p>운영관리</p><a>업무칸반보드</a><a>업무진행이력<i class="dp">4</i></a><a>통계대시보드</a><a>직원조직관리<i class="dp">5</i></a><a>전략기술문서</a><a>도움말<i class="dp">6</i></a>
+  <p>결재</p><a>결재함<b>14</b><i class="dp">2</i></a>
+  <p>작업도구</p><a>스킬에이전트</a>
+ </nav>
+ <main class="main" id="main">
+<div class="vw" id="v0"><div class="v0-head"><span>‹ › 홈</span><span class="slogan">남녀노소 누구나 쉽고 편리하게 가이드를 받으며 바이브코딩으로 앱을 만들고 업무를 자동화합니다.</span></div>
+<section class="cd"><div class="cd-h"><h2>무엇을 시작할까요?</h2><i class="dp" title="겹치는 기능 1">1</i><span class="sp"></span><button class="b sm">예시 보기</button></div>
+ <div class="row"><button class="b sm">새 서비스</button><button class="b sm">기능 추가</button><button class="b sm">PoC 검토</button><button class="b sm">질문</button></div>
+ <div class="ta0">무엇을 만들거나 고칠지 적어 주세요. 예) 동네 빵집 예약 주문 서비스를 만들어 줘</div>
+ <div class="row"><button class="b sm">파일 첨부</button><button class="b sm">마이위키 참조</button><span class="sel" style="height:34px">프로젝트 자동 추정 ▾</span><span class="sp"></span><span class="cnt">0 / 3,200자</span><button class="b pri">메시지 보내기</button></div></section>
+<div class="row"><button class="b out">신규아이디어</button><i class="dp" title="겹치는 기능 1">1</i><button class="b out">신규프로젝트</button><i class="dp" title="겹치는 기능 1">1</i><button class="b out">음성지시</button><i class="dp" title="겹치는 기능 1">1</i><span class="sp"></span><span class="cnt">결재함<i class="dp" title="겹치는 기능 2">2</i> · 통계 · 스킬·에이전트 · 도움말<i class="dp" title="겹치는 기능 6">6</i></span><button class="b sm">⋯ 더보기</button></div>
+<section class="cd"><div class="cd-h"><h2>워크플로우 진행 현황</h2><i class="dp" title="겹치는 기능 3">3</i><span class="cnt">진행 2 · 대기 0 · 일시 정지·막힘 0</span><span class="sp"></span><button class="b out">전체 보기</button></div>
+ <div class="wf"><div style="min-width:0"><p class="m">PLN-003</p><p class="t">단순 학습 목적</p></div><div class="stp"><span class="on">기획 1/5</span><span class="">설계 0/7</span><span class="">구현 0/1</span><span class="">검증 0/3</span></div><span class="bd wait">수동 진행</span><p class="m">지금: 기획 ② 요구사항정의<br>다음 할 일: 「열기」로 이 단계를 이어서 작성하세요.</p><button class="b out">열기</button></div>
+ <div class="wf"><div style="min-width:0"><p class="m">제안서</p><p class="t">경찰청_2026년_교차로_꼬리물기_무인교통단속장비_구매</p><p class="m">→ PJT-005</p></div><div class="stp"><span class="on">제안서 작성 1/10</span></div><span class="bd wait">수동 진행</span><p class="m">지금: ② 추출</p><button class="b out">열기</button></div></section>
+<div class="v0-duo">
+ <section class="cd"><div class="cd-h"><h2>공유 파일</h2><span class="cnt">최근 문서를 HTML로 보고, 내려받고, 주소로 공유합니다.</span><span class="sp"></span><button class="b sm">새로고침</button><i class="dp" title="겹치는 기능 6">6</i></div>
+  <div class="row" style="margin-bottom:8px"><button class="b sm" style="background:var(--pri-s);border-color:var(--pri-tint)">전체 161</button><button class="b sm">계획안 57</button><button class="b sm">화면 시안 13</button><button class="b sm">비교 문서 7</button><button class="b sm">분석보고서 3</button><button class="b sm">결과보고서 29</button><button class="b sm">설계서 12</button><button class="b sm">전략문서 8</button><button class="b sm">아이디어 4</button><button class="b sm">실행절차 6</button><button class="b sm">사용설명서 22</button></div>
+  <ul><li class="f0"><span class="m">전략문서 · 공유 중</span><div style="min-width:0"><p class="t">My AI Agent Strategy(AI 에이전트 구성 전략)</p><p class="m">COM · v6.1.14 · 2027-01-01</p></div><div class="row" style="gap:6px"><button class="b sm out">미리보기</button><button class="b sm out">내려받기</button><button class="b sm out">공유하기</button></div></li><li class="f0"><span class="m">전략문서 · 공유 중</span><div style="min-width:0"><p class="t">My Wiki Strategy(마이위키 관리 전략)</p><p class="m">COM · v3.9 · 2027-01-01</p></div><div class="row" style="gap:6px"><button class="b sm out">미리보기</button><button class="b sm out">내려받기</button><button class="b sm out">공유하기</button></div></li><li class="f0"><span class="m">전략문서</span><div style="min-width:0"><p class="t">LLM Performance Evaluation Strategy(LLM 수행평가 정량 전략)</p><p class="m">COM · v2.5 · 2027-01-01</p></div><div class="row" style="gap:6px"><button class="b sm out">미리보기</button><button class="b sm out">내려받기</button><button class="b sm out">공유하기</button></div></li><li class="f0"><span class="m">전략문서 · 공유 중</span><div style="min-width:0"><p class="t">Document Management Strategy(문서작성관리 전략)</p><p class="m">COM · v2.4 · 2027-01-01</p></div><div class="row" style="gap:6px"><button class="b sm out">미리보기</button><button class="b sm out">내려받기</button><button class="b sm out">공유하기</button></div></li><li class="f0"><span class="m">전략문서</span><div style="min-width:0"><p class="t">Global Agent Rules(전역 에이전트 지침)</p><p class="m">COM · v2.0 · 2027-01-01</p></div><div class="row" style="gap:6px"><button class="b sm out">미리보기</button><button class="b sm out">내려받기</button><button class="b sm out">공유하기</button></div></li><li class="f0"><span class="m">전략문서</span><div style="min-width:0"><p class="t">My AI Office Operations Strategy(마이AI오피스 운영관리 전략)</p><p class="m">COM · v1.17 · 2027-01-01</p></div><div class="row" style="gap:6px"><button class="b sm out">미리보기</button><button class="b sm out">내려받기</button><button class="b sm out">공유하기</button></div></li></ul>
+  <div class="pager"><span>1–6 / 총 161건</span><span class="sp"></span><b>1</b><span class="n">2</span><span class="n">3</span><span>…</span><span class="n">27</span></div></section>
+ <section class="cd"><div class="cd-h"><h2>서비스 현황</h2><i class="dp" title="겹치는 기능 3">3</i></div><p class="m">운영 중인 프로젝트의 진행률 · 최근 판정 · 남은 결재</p>
+  <ul><li class="sv"><p class="t">마이 AI 오피스 멀티에이전트 구축</p><div class="pg"><span>PJT-001 · 진행 중</span><b>88%</b></div><p class="m">최근 판정 확인 · 12. 30. · 남은 결재 14건<i class="dp" title="겹치는 기능 2">2</i></p></li><li class="sv"><p class="t">제안서 작성 자동화</p><div class="pg"><span>PJT-005 · 설계·초안</span><b>0%</b></div><p class="m">최근 판정 확인 · 12. 29. · 남은 결재 0건</p></li><li class="sv"><p class="t">차자유</p><div class="pg"><span>PJT-015 · 설계·초안</span><b>0%</b></div><p class="m">최근 판정 확인 · 12. 26. · 남은 결재 0건</p></li><li class="sv"><p class="t">ERP 연동 앱 서비스 개발</p><div class="pg"><span>PJT-014 · 설계·초안</span><b>0%</b></div><p class="m">최근 판정 확인 · 12. 26. · 남은 결재 0건</p></li><li class="sv"><p class="t">수노 음원 뮤직비디오 쇼츠 제작</p><div class="pg"><span>PJT-002 · 시안 검증</span><b>64%</b></div><p class="m">최근 판정 강제 종결 · 12. 23. · 남은 결재 0건</p></li><li class="sv"><p class="t">정부24 공공서류 수집 자동화</p><div class="pg"><span>PJT-008 · 설계·초안</span><b>0%</b></div><p class="m">최근 판정 없음 · 남은 결재 0건</p></li></ul></section>
+</div>
+<section class="cd fold"><h2>▸ 일일 업무진행이력</h2><i class="dp" title="겹치는 기능 4">4</i><span class="sel">일일 · 주간 · 월간</span><span class="bd tag">오늘 접수 6 · 완료 0 · 진행 7</span><i class="dp" title="겹치는 기능 3">3</i><span class="sp"></span><span class="cnt">안에 「최근 업무 타임라인」<i class="dp" title="겹치는 기능 4">4</i></span><span class="sel">‹ 2027-01-01 (오늘) ›</span></section>
+<section class="cd fold"><div><h2>우리 팀 사무실 <i class="dp" title="겹치는 기능 5">5</i></h2><p class="m">직원을 선택해 업무와 역할을 살펴보세요.</p></div><span class="bd tag">출근 직원 20명 · 작업 중 16명</span><span class="sp"></span><button class="b sm">동작 줄이기</button><span class="sel">1층 직원 사무실 · 2층 대표·팀장실 · 전체</span><button class="b sm">⌄ 열기</button></section></div>
+<div class="vw" id="v1"><div class="sum"><h2>1월 1일 금요일</h2><p>진행 중 <b>7</b> · 오늘 접수 <b>6</b> · 오늘 완료 <b>0</b></p><span class="sp"></span><a class="more" href="#">작업 중 직원 16 / 20명 <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+<div class="g-a">
+ <section class="dec" aria-label="결재 대기">
+  <div class="dec-h"><div><p class="dec-l">결재 대기</p><p class="dec-n"><b>14</b>건</p></div><p class="dec-s">가장 오래 기다린 건은 12. 31. 18:57에 올라왔습니다.<br>결재하면 그 업무가 완료로 넘어갑니다.</p><button class="b wo">결재함 열기</button></div>
+  <ul><li class="ar"><div style="min-width:0"><p class="t">6차 완료: 참조문서 「문서 목록」 지운 프로젝트 개요서 4건 삭제 완료</p><p class="m">REQ-270101-003 · 클로드 · 17:35</p></div><button class="b sm out">결재하기</button></li><li class="ar"><div style="min-width:0"><p class="t">주간 회고·성과 초안 정리 완료</p><p class="m">REQ-270101-005 · 수석 대리 · 17:31</p></div><button class="b sm out">결재하기</button></li><li class="ar"><div style="min-width:0"><p class="t">check-repository 및 전체 단위 테스트 통과 · push 9b88d12</p><p class="m">REQ-270101-001 · 클로드 · 17:27</p></div><button class="b sm out">결재하기</button></li><li class="ar"><div style="min-width:0"><p class="t">대표 결정: 도면 화면 좌우 패널 280px를 지금대로 쓰고, 넓게 볼 때만 패널을 접음</p><p class="m">REQ-270101-002 · 클로드 · 14:23</p></div><button class="b sm out">결재하기</button></li></ul>
+  <p class="dec-f">나머지 10건은 결재함에서 이어집니다.</p>
+ </section>
+ <section class="cd ask"><div class="cd-h"><h2>무엇을 시작할까요?</h2></div><div class="seg2" data-seg><button aria-pressed="false">새 서비스</button><button aria-pressed="false">기능 추가</button><button aria-pressed="false">PoC 검토</button><button aria-pressed="false">질문</button></div><textarea placeholder="무엇을 만들거나 고칠지 적어 주세요. 예) 동네 빵집 예약 주문 서비스를 만들어 줘"></textarea><div class="tools"><button class="b sm gh" title="파일 첨부"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg><span>파일 첨부</span></button><button class="b sm gh" title="마이위키 참조"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>마이위키 참조</span></button><button class="b sm gh ic" aria-label="음성으로 지시" title="음성으로 지시"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></button><span class="sel">프로젝트 자동 추정 ▾</span></div><div class="send"><span class="cnt">0 / 3,200자</span><span class="sp"></span><button class="b pri">메시지 보내기</button></div></section>
+</div>
+<section class="cd"><div class="cd-h"><h2>진행 중인 일</h2><span class="cnt">워크플로우 진행 2 · 대기 0 · 막힘 0</span><span class="sp"></span><a class="more" href="#">전체 보기 <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+ <ul><li class="pr"><div style="min-width:0"><p class="t">마이 AI 오피스 멀티에이전트 구축</p><p class="m">PJT-001</p></div><div class="pr-s"><div class="pg"><div class="pb"><i style="width:88%"></i></div><b>88%</b><span>진행 중</span></div></div><div class="pr-w" style="min-width:0"><p class="m">지금 · 남은 결재 14건</p><p class="w">홈 공유 파일 개선 8건(REQ-270101-004)</p></div><button class="b sm out">열기</button></li><li class="pr"><div style="min-width:0"><p class="t">단순 학습 목적</p><p class="m">PLN-003</p></div><div class="pr-s"><div class="stp"><span class="on">기획 1/5</span><span class="">설계 0/7</span><span class="">구현 0/1</span><span class="">검증 0/3</span></div></div><div class="pr-w" style="min-width:0"><p class="m">지금</p><p class="w">기획 ② 요구사항정의</p></div><button class="b sm out">열기</button></li><li class="pr"><div style="min-width:0"><p class="t">제안서 작성 자동화</p><p class="m">PJT-005 · 경찰청 2026년 교차로 꼬리물기 무인교통단속장비 구매</p></div><div class="pr-s"><div class="stp"><span class="on">제안서 작성 1/10</span></div></div><div class="pr-w" style="min-width:0"><p class="m">지금</p><p class="w">② 추출</p></div><button class="b sm out">열기</button></li><li class="pr"><div style="min-width:0"><p class="t">수노 음원 뮤직비디오 쇼츠 제작</p><p class="m">PJT-002</p></div><div class="pr-s"><div class="pg"><div class="pb"><i style="width:64%"></i></div><b>64%</b><span>시안 검증</span></div></div><div class="pr-w" style="min-width:0"><p class="m">최근 판정</p><p class="w">강제 종결 · 12. 23.</p></div><span></span></li></ul>
+ <p class="idle"><span>아직 0%인 프로젝트 3개 · 차자유 · ERP 연동 앱 서비스 개발 · 정부24 공공서류 수집 자동화</span><span class="sp"></span><button class="b sm gh">펼치기</button></p></section>
+<div class="g-a" style="margin-bottom:0">
+ <section class="cd"><div class="cd-h"><h2>공유 파일</h2><span class="cnt">161건</span><span class="sp"></span><span class="sel">전체 종류 ▾</span></div><ul><li class="fr"><span class="bd tag">전략문서</span><div style="min-width:0"><div class="tl"><p class="t">My AI Agent Strategy(AI 에이전트 구성 전략)</p><span class="bd ok">공유 중</span></div><p class="m">COM · v6.1.14 · 2027-01-01</p></div><button class="b sm gh">문서 보기</button><button class="b sm gh ic" aria-label="내려받기 · 공유하기" title="내려받기 · 공유하기"><svg class="i" aria-hidden="true"><use href="#i-dots"/></svg></button></li><li class="fr"><span class="bd tag">전략문서</span><div style="min-width:0"><div class="tl"><p class="t">My Wiki Strategy(마이위키 관리 전략)</p><span class="bd ok">공유 중</span></div><p class="m">COM · v3.9 · 2027-01-01</p></div><button class="b sm gh">문서 보기</button><button class="b sm gh ic" aria-label="내려받기 · 공유하기" title="내려받기 · 공유하기"><svg class="i" aria-hidden="true"><use href="#i-dots"/></svg></button></li><li class="fr"><span class="bd tag">전략문서</span><div style="min-width:0"><div class="tl"><p class="t">LLM Performance Evaluation Strategy(LLM 수행평가 정량 전략)</p></div><p class="m">COM · v2.5 · 2027-01-01</p></div><button class="b sm gh">문서 보기</button><button class="b sm gh ic" aria-label="내려받기 · 공유하기" title="내려받기 · 공유하기"><svg class="i" aria-hidden="true"><use href="#i-dots"/></svg></button></li><li class="fr"><span class="bd tag">전략문서</span><div style="min-width:0"><div class="tl"><p class="t">Document Management Strategy(문서작성관리 전략)</p><span class="bd ok">공유 중</span></div><p class="m">COM · v2.4 · 2027-01-01</p></div><button class="b sm gh">문서 보기</button><button class="b sm gh ic" aria-label="내려받기 · 공유하기" title="내려받기 · 공유하기"><svg class="i" aria-hidden="true"><use href="#i-dots"/></svg></button></li><li class="fr"><span class="bd tag">전략문서</span><div style="min-width:0"><div class="tl"><p class="t">Global Agent Rules(전역 에이전트 지침)</p></div><p class="m">COM · v2.0 · 2027-01-01</p></div><button class="b sm gh">문서 보기</button><button class="b sm gh ic" aria-label="내려받기 · 공유하기" title="내려받기 · 공유하기"><svg class="i" aria-hidden="true"><use href="#i-dots"/></svg></button></li></ul><div class="pager"><span>1–5 / 총 161건</span><span class="sp"></span><b>1</b><span class="n">2</span><span class="n">3</span><span>…</span><span class="n">27</span></div></section>
+ <section class="cd"><div class="cd-h"><h2>오늘의 흐름</h2><span class="sp"></span><a class="more" href="#">업무진행이력 <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+  <ul><li class="fw"><time>17:44</time><span class="bd run">진행 중</span><p class="t">현재 홈화면을 대폭 개편</p><span class="m">클로드</span></li><li class="fw"><time>17:44</time><span class="bd run">진행 중</span><p class="t">전략기술문서 열람 이력과 홈 공유 파일 개선 8건</p><span class="m">클로드</span></li><li class="fw"><time>17:35</time><span class="bd wait">결재 대기</span><p class="t">6차 완료: 참조문서 「문서 목록」 지운 프로젝트 개요서 4건 삭제 완료</p><span class="m">클로드</span></li><li class="fw"><time>17:31</time><span class="bd wait">결재 대기</span><p class="t">주간 회고·성과 초안 정리 완료</p><span class="m">수석 대리</span></li><li class="fw"><time>17:27</time><span class="bd wait">결재 대기</span><p class="t">check-repository 및 전체 단위 테스트 통과 · push 9b88d12</p><span class="m">클로드</span></li></ul></section>
+</div></div>
+<div class="vw" id="v2"><div class="cmd"><span class="sel">요청 종류 ▾</span><input placeholder="무엇을 시작할까요? 예) 동네 빵집 예약 주문 서비스를 만들어 줘" aria-label="요청 입력"><button class="b sm gh ic" aria-label="파일 첨부" title="파일 첨부"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg></button><button class="b sm gh ic" aria-label="마이위키 참조" title="마이위키 참조"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg></button><button class="b sm gh ic" aria-label="음성으로 지시" title="음성으로 지시"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></button><button class="b pri">메시지 보내기</button></div>
+<div class="kp">
+ <div class="k hot"><p class="l">결재 대기</p><p class="v">14<small>건</small></p><a class="more" href="#">결재함 <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a><p class="s">가장 오래된 건 12. 31. 접수</p></div>
+ <div class="k"><p class="l">진행 중</p><p class="v">7<small>건</small></p><span></span><p class="s">대기 0 · 막힘 0</p></div>
+ <div class="k"><p class="l">오늘 접수</p><p class="v">6<small>건</small></p><div class="spk" role="img" aria-label="최근 7일 접수: 12/26 5건, 12/27 3건, 12/28 3건, 12/29 6건, 12/30 10건, 12/31 3건, 1/1 6건"><i style="height:50%"></i><i style="height:30%"></i><i style="height:30%"></i><i style="height:60%"></i><i style="height:100%"></i><i style="height:30%"></i><i style="height:60%"></i></div><p class="s">최근 7일 최다 10건 · 12/30</p></div>
+ <div class="k"><p class="l">작업 중 직원</p><p class="v">16<small>/ 20명</small></p><div class="meter" role="img" aria-label="출근 20명 가운데 16명 작업 중"><i style="width:80%"></i></div><p class="s">출근 20명</p></div>
+</div>
+<div class="g-2">
+ <section class="cd"><div class="cd-h"><h2>결재 대기</h2><span class="cnt">14건 가운데 최근 6건</span><span class="sp"></span><a class="more" href="#">모두 보기 <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div><ul><li class="ar"><div style="min-width:0"><p class="t">6차 완료: 참조문서 「문서 목록」 지운 프로젝트 개요서 4건 삭제 완료</p><p class="m">REQ-270101-003 · 클로드 · 17:35</p></div><button class="b sm out">결재하기</button></li><li class="ar"><div style="min-width:0"><p class="t">주간 회고·성과 초안 정리 완료</p><p class="m">REQ-270101-005 · 수석 대리 · 17:31</p></div><button class="b sm out">결재하기</button></li><li class="ar"><div style="min-width:0"><p class="t">check-repository 및 전체 단위 테스트 통과 · push 9b88d12</p><p class="m">REQ-270101-001 · 클로드 · 17:27</p></div><button class="b sm out">결재하기</button></li><li class="ar"><div style="min-width:0"><p class="t">대표 결정: 도면 화면 좌우 패널 280px를 지금대로 쓰고, 넓게 볼 때만 패널을 접음</p><p class="m">REQ-270101-002 · 클로드 · 14:23</p></div><button class="b sm out">결재하기</button></li><li class="ar"><div style="min-width:0"><p class="t">도면 화면 19개를 디자인 시안에 맞추고, 화면마다 「이 화면은」 설명을 넣음</p><p class="m">REQ-261231-003 · 클로드 · 10:42</p></div><button class="b sm out">결재하기</button></li><li class="ar"><div style="min-width:0"><p class="t">자료 번호를 「영문 3자-숫자 3자」로 통일하고 push와 앱 반영을 마침</p><p class="m">REQ-261231-002 · 클로드 · 12. 31. 18:57</p></div><button class="b sm out">결재하기</button></li></ul></section>
+ <section class="cd"><div class="cd-h"><h2>프로젝트 진행</h2><span class="cnt">워크플로우 진행 2</span><span class="sp"></span><a class="more" href="#">모두 보기 <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div><ul><li class="pm"><p class="t">마이 AI 오피스 멀티에이전트 구축</p><div class="pg"><div class="pb"><i style="width:88%"></i></div><b>88%</b></div><p class="m">PJT-001 · 지금: 홈 공유 파일 개선 8건(REQ-270101-004)</p></li><li class="pm"><p class="t">단순 학습 목적</p><div class="pg"><div class="pb"><i style="width:6%"></i></div><b>1/16 단계</b></div><p class="m">PLN-003 · 지금: 기획 ② 요구사항정의</p></li><li class="pm"><p class="t">제안서 작성 자동화</p><div class="pg"><div class="pb"><i style="width:10%"></i></div><b>1/10 단계</b></div><p class="m">PJT-005 · 지금: ② 추출</p></li><li class="pm"><p class="t">수노 음원 뮤직비디오 쇼츠 제작</p><div class="pg"><div class="pb"><i style="width:64%"></i></div><b>64%</b></div><p class="m">PJT-002 · 시안 검증</p></li></ul><p class="idle">아직 0%인 프로젝트 3개</p></section>
+ <section class="cd"><div class="cd-h"><h2>공유 파일</h2><span class="cnt">161건</span><span class="sp"></span><span class="sel">전체 종류 ▾</span></div><ul><li class="fr"><span class="bd tag">전략문서</span><div style="min-width:0"><div class="tl"><p class="t">My AI Agent Strategy(AI 에이전트 구성 전략)</p><span class="bd ok">공유 중</span></div><p class="m">COM · v6.1.14 · 2027-01-01</p></div><button class="b sm gh">문서 보기</button><button class="b sm gh ic" aria-label="내려받기 · 공유하기" title="내려받기 · 공유하기"><svg class="i" aria-hidden="true"><use href="#i-dots"/></svg></button></li><li class="fr"><span class="bd tag">전략문서</span><div style="min-width:0"><div class="tl"><p class="t">My Wiki Strategy(마이위키 관리 전략)</p><span class="bd ok">공유 중</span></div><p class="m">COM · v3.9 · 2027-01-01</p></div><button class="b sm gh">문서 보기</button><button class="b sm gh ic" aria-label="내려받기 · 공유하기" title="내려받기 · 공유하기"><svg class="i" aria-hidden="true"><use href="#i-dots"/></svg></button></li><li class="fr"><span class="bd tag">전략문서</span><div style="min-width:0"><div class="tl"><p class="t">LLM Performance Evaluation Strategy(LLM 수행평가 정량 전략)</p></div><p class="m">COM · v2.5 · 2027-01-01</p></div><button class="b sm gh">문서 보기</button><button class="b sm gh ic" aria-label="내려받기 · 공유하기" title="내려받기 · 공유하기"><svg class="i" aria-hidden="true"><use href="#i-dots"/></svg></button></li><li class="fr"><span class="bd tag">전략문서</span><div style="min-width:0"><div class="tl"><p class="t">Document Management Strategy(문서작성관리 전략)</p><span class="bd ok">공유 중</span></div><p class="m">COM · v2.4 · 2027-01-01</p></div><button class="b sm gh">문서 보기</button><button class="b sm gh ic" aria-label="내려받기 · 공유하기" title="내려받기 · 공유하기"><svg class="i" aria-hidden="true"><use href="#i-dots"/></svg></button></li></ul><div class="pager"><span>1–4 / 총 161건</span><span class="sp"></span><b>1</b><span class="n">2</span><span class="n">3</span><span>…</span><span class="n">27</span></div></section>
+ <section class="cd"><div class="cd-h"><h2>최근 7일 업무</h2><span class="cnt">하루 접수 건수</span><span class="sp"></span><a class="more" href="#">업무진행이력 <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+  <div class="bars"><div class="bar" title="12/26(토) 5건"><span></span><i style="height:42%"></i></div><div class="bar" title="12/27(일) 3건"><span></span><i style="height:25%"></i></div><div class="bar" title="12/28(월) 3건"><span></span><i style="height:25%"></i></div><div class="bar" title="12/29(화) 6건"><span></span><i style="height:50%"></i></div><div class="bar" title="12/30(수) 10건"><span>10</span><i style="height:84%"></i></div><div class="bar" title="12/31(목) 3건"><span></span><i style="height:25%"></i></div><div class="bar today" title="1/1(오늘) 6건"><span>6</span><i style="height:50%"></i></div></div>
+  <div class="axis"><span class="">12/26</span><span class="">12/27</span><span class="">12/28</span><span class="">12/29</span><span class="">12/30</span><span class="">12/31</span><span class="today">오늘</span></div>
+  <p class="tally">오늘 <span>접수 <b>6</b></span><span>완료 <b>0</b></span><span>진행 <b>7</b></span><span>결재요청 <b>0</b></span><span>확인요청 <b>0</b></span><span>실패 <b>0</b></span></p></section>
+</div></div>
+<div class="vw" id="v3"><div class="hero"><p class="d">2027년 1월 1일 금요일</p><h2>무엇을 시작할까요?</h2>
+ <div class="big"><div class="seg2" data-seg><button aria-pressed="false">새 서비스</button><button aria-pressed="false">기능 추가</button><button aria-pressed="false">PoC 검토</button><button aria-pressed="false">질문</button></div><textarea placeholder="무엇을 만들거나 고칠지 적어 주세요. 예) 동네 빵집 예약 주문 서비스를 만들어 줘"></textarea>
+  <div class="tools"><button class="b sm gh" title="파일 첨부"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg><span>파일 첨부</span></button><button class="b sm gh" title="마이위키 참조"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>마이위키 참조</span></button><button class="b sm gh ic" aria-label="음성으로 지시" title="음성으로 지시"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></button><span class="sel">프로젝트 자동 추정 ▾</span><span class="sp"></span><span class="cnt">0 / 3,200자</span><button class="b pri">메시지 보내기</button></div></div>
+ <div class="ex"><button>예시 · 동네 빵집 예약 주문 서비스를 만들어 줘</button><button>예시 · 홈 화면에 검색을 넣어 줘</button><button>예시 · 이 아이디어가 될지 검토해 줘</button></div></div>
+<div class="g-3">
+ <section class="cd"><div class="cd-h"><h2>결재 대기</h2><span class="bd wait">14건</span><span class="sp"></span><a class="more" href="#">결재함 <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div><ul><li class="fm"><p class="t">6차 완료: 참조문서 「문서 목록」 지운 프로젝트 개요서 4건 삭제 완료</p><p class="m">REQ-270101-003 · 클로드 · 17:35</p></li><li class="fm"><p class="t">주간 회고·성과 초안 정리 완료</p><p class="m">REQ-270101-005 · 수석 대리 · 17:31</p></li><li class="fm"><p class="t">check-repository 및 전체 단위 테스트 통과 · push 9b88d12</p><p class="m">REQ-270101-001 · 클로드 · 17:27</p></li></ul></section>
+ <section class="cd"><div class="cd-h"><h2>이어서 하기</h2><span class="bd run">7건</span><span class="sp"></span><a class="more" href="#">전체 업무 <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div><ul><li class="fm"><p class="t">마이 AI 오피스 멀티에이전트 구축</p><p class="m">PJT-001 · 지금: 홈 공유 파일 개선 8건(REQ-270101-004)</p></li><li class="fm"><p class="t">단순 학습 목적</p><p class="m">PLN-003 · 지금: 기획 ② 요구사항정의</p></li><li class="fm"><p class="t">제안서 작성 자동화</p><p class="m">PJT-005 · 지금: ② 추출</p></li></ul></section>
+ <section class="cd"><div class="cd-h"><h2>공유 파일</h2><span class="cnt">161건</span><span class="sp"></span><a class="more" href="#">모두 보기 <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div><ul><li class="fm"><p class="t">My AI Agent Strategy(AI 에이전트 구성 전략)</p><p class="m">전략문서 · v6.1.14 · 2027-01-01 · 공유 중</p></li><li class="fm"><p class="t">My Wiki Strategy(마이위키 관리 전략)</p><p class="m">전략문서 · v3.9 · 2027-01-01 · 공유 중</p></li><li class="fm"><p class="t">LLM Performance Evaluation Strategy(LLM 수행평가 정량 전략)</p><p class="m">전략문서 · v2.5 · 2027-01-01</p></li></ul></section>
+</div>
+<p class="foot3"><span>오늘 접수 <b>6</b> · 완료 <b>0</b> · 진행 <b>7</b></span><a class="more" href="#">업무진행이력 <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a><span>작업 중 직원 <b>16 / 20명</b></span><a class="more" href="#">직원조직관리 <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></p></div>
+<div class="vw" id="v4"><div class="g-r">
+ <section class="cd"><div class="cd-h"><h2>오늘의 흐름</h2><span class="cnt">접수 6 · 완료 0 · 진행 7</span><span class="sp"></span><div class="seg2" data-seg><button aria-pressed="true">일일</button><button aria-pressed="false">주간</button><button aria-pressed="false">월간</button></div></div>
+  <div class="days" data-seg><button class="day" aria-pressed="false"><span>12/26 토</span><b>5건</b></button><button class="day" aria-pressed="false"><span>12/27 일</span><b>3건</b></button><button class="day" aria-pressed="false"><span>12/28 월</span><b>3건</b></button><button class="day" aria-pressed="false"><span>12/29 화</span><b>6건</b></button><button class="day" aria-pressed="false"><span>12/30 수</span><b>10건</b></button><button class="day" aria-pressed="false"><span>12/31 목</span><b>3건</b></button><button class="day" aria-pressed="true"><span>1/1 오늘</span><b>6건</b></button></div>
+  <div class="seg2" data-seg><button aria-pressed="true">전체</button><button aria-pressed="false">결재 대기</button><button aria-pressed="false">진행 중</button><button aria-pressed="false">완료</button><button aria-pressed="false">실패</button></div>
+  <p class="tl-g">오후</p><div class="tl-i run"><time>17:44</time><span class="tl-d"></span><div class="tl-c"><div style="min-width:0"><div class="hd"><span class="bd run">진행 중</span><p class="t">현재 홈화면을 대폭 개편</p></div><p class="m">클로드 · REQ-270101-006</p></div><button class="b sm gh">열기</button></div></div><div class="tl-i run"><time>17:44</time><span class="tl-d"></span><div class="tl-c"><div style="min-width:0"><div class="hd"><span class="bd run">진행 중</span><p class="t">전략기술문서 열람 이력과 홈 공유 파일 개선 8건</p></div><p class="m">클로드 · REQ-270101-004</p></div><button class="b sm gh">열기</button></div></div><div class="tl-i wait"><time>17:35</time><span class="tl-d"></span><div class="tl-c"><div style="min-width:0"><div class="hd"><span class="bd wait">결재 대기</span><p class="t">6차 완료: 참조문서 「문서 목록」 지운 프로젝트 개요서 4건 삭제 완료</p></div><p class="m">클로드 · REQ-270101-003</p></div><button class="b sm out">결재하기</button></div></div><div class="tl-i wait"><time>17:31</time><span class="tl-d"></span><div class="tl-c"><div style="min-width:0"><div class="hd"><span class="bd wait">결재 대기</span><p class="t">주간 회고·성과 초안 정리 완료</p></div><p class="m">수석 대리 · REQ-270101-005</p></div><button class="b sm out">결재하기</button></div></div><div class="tl-i wait"><time>17:27</time><span class="tl-d"></span><div class="tl-c"><div style="min-width:0"><div class="hd"><span class="bd wait">결재 대기</span><p class="t">check-repository 및 전체 단위 테스트 통과 · push 9b88d12</p></div><p class="m">클로드 · REQ-270101-001</p></div><button class="b sm out">결재하기</button></div></div><div class="tl-i wait"><time>14:23</time><span class="tl-d"></span><div class="tl-c"><div style="min-width:0"><div class="hd"><span class="bd wait">결재 대기</span><p class="t">대표 결정: 도면 화면 좌우 패널 280px를 지금대로 쓰고, 넓게 볼 때만 패널을 접음</p></div><p class="m">클로드 · REQ-270101-002</p></div><button class="b sm out">결재하기</button></div></div>
+  <p class="tl-g">오전</p><div class="tl-i wait"><time>10:42</time><span class="tl-d"></span><div class="tl-c"><div style="min-width:0"><div class="hd"><span class="bd wait">결재 대기</span><p class="t">도면 화면 19개를 디자인 시안에 맞추고, 화면마다 「이 화면은」 설명을 넣음</p></div><p class="m">클로드 · REQ-261231-003</p></div><button class="b sm out">결재하기</button></div></div>
+  <p class="tl-g">어제부터 기다리는 일</p><div class="tl-i wait"><time>18:57</time><span class="tl-d"></span><div class="tl-c"><div style="min-width:0"><div class="hd"><span class="bd wait">결재 대기</span><p class="t">자료 번호를 「영문 3자-숫자 3자」로 통일하고 push와 앱 반영을 마침</p></div><p class="m">클로드 · REQ-261231-002</p></div><button class="b sm out">결재하기</button></div></div>
+ </section>
+ <aside class="rail">
+  <section class="cd ask"><div class="cd-h"><h2>무엇을 시작할까요?</h2></div><div class="seg2" data-seg><button aria-pressed="false">새 서비스</button><button aria-pressed="false">기능 추가</button><button aria-pressed="false">PoC 검토</button><button aria-pressed="false">질문</button></div><textarea placeholder="무엇을 만들거나 고칠지 적어 주세요. 예) 동네 빵집 예약 주문 서비스를 만들어 줘"></textarea><div class="tools"><button class="b sm gh" title="파일 첨부"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg><span>파일 첨부</span></button><button class="b sm gh" title="마이위키 참조"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span>마이위키 참조</span></button><button class="b sm gh ic" aria-label="음성으로 지시" title="음성으로 지시"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></button><span class="sel">프로젝트 자동 추정 ▾</span></div><div class="send"><span class="cnt">0 / 3,200자</span><span class="sp"></span><button class="b pri">메시지 보내기</button></div></section>
+  <div class="mini-dec"><div><p class="dec-n"><b>14</b>건 결재 대기</p><p>왼쪽 흐름에서 바로 결재하거나 모아서 봅니다.</p></div><button class="b sm wo">결재함 열기</button></div>
+  <section class="cd"><div class="cd-h"><h2>프로젝트</h2><span class="sp"></span><a class="more" href="#">모두 보기 <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div><ul><li class="pm"><p class="t">마이 AI 오피스 멀티에이전트 구축</p><div class="pg"><div class="pb"><i style="width:88%"></i></div><b>88%</b></div></li><li class="pm"><p class="t">단순 학습 목적</p><div class="pg"><div class="pb"><i style="width:6%"></i></div><b>1/16 단계</b></div></li><li class="pm"><p class="t">제안서 작성 자동화</p><div class="pg"><div class="pb"><i style="width:10%"></i></div><b>1/10 단계</b></div></li></ul></section>
+  <section class="cd"><div class="cd-h"><h2>공유 파일</h2><span class="cnt">161건</span><span class="sp"></span><a class="more" href="#">모두 보기 <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div><ul><li class="fm"><p class="t">My AI Agent Strategy(AI 에이전트 구성 전략)</p><p class="m">전략문서 · v6.1.14 · 2027-01-01 · 공유 중</p></li><li class="fm"><p class="t">My Wiki Strategy(마이위키 관리 전략)</p><p class="m">전략문서 · v3.9 · 2027-01-01 · 공유 중</p></li><li class="fm"><p class="t">LLM Performance Evaluation Strategy(LLM 수행평가 정량 전략)</p><p class="m">전략문서 · v2.5 · 2027-01-01</p></li></ul></section>
+ </aside>
+</div></div>
+</main>
+</div></div></div>
+
+<div class="doc">
+ <section>
+  <h2>1. 지금 홈에서 겹치는 곳</h2>
+  <p class="lead">「지금 홈」을 고르면 같은 번호가 화면에 찍혀 있습니다. 같은 번호끼리 같은 일을 합니다. 오른쪽 칸은 시안 4종이 함께 따르는 정리 방법입니다.</p>
+  <div class="tw"><table>
+   <thead><tr><th>번호</th><th>기능</th><th>지금 있는 자리</th><th>시안에서</th></tr></thead>
+   <tbody>
+    <tr><th><i class="dp">1</i></th><th>업무 시작</th><td>상단바 「＋ 업무지시」, 홈 「무엇을 시작할까요?」, 칩 「신규아이디어 · 신규프로젝트 · 음성지시」, 왼쪽 메뉴 「신규아이디어 · 신규프로젝트」</td><td>홈에서는 요청 입력 하나로 시작합니다. 음성은 입력창 안의 마이크로 들어가고, 신규아이디어 · 신규프로젝트는 왼쪽 메뉴에만 둡니다.</td></tr>
+    <tr><th><i class="dp">2</i></th><th>결재</th><td>상단바 종 14, 왼쪽 메뉴 「결재함 14」, 「더보기」 안 「결재함」, 서비스 현황 「남은 결재 14건」</td><td>홈에는 「결재 대기」 한 곳만 둡니다. 이동 칩은 없앱니다.</td></tr>
+    <tr><th><i class="dp">3</i></th><th>진행 상황</th><td>워크플로우 진행 현황, 서비스 현황, 이력 머리의 「접수 6 · 완료 0 · 진행 7」</td><td>프로젝트 한 줄에 단계와 진행률을 함께 적어 한 구역으로 합칩니다.</td></tr>
+    <tr><th><i class="dp">4</i></th><th>지난 이력</th><td>일일 업무진행이력, 그 안의 최근 업무 타임라인, 왼쪽 메뉴 「업무진행이력」</td><td>홈에는 오늘 것만 둡니다. 지난 날과 주간 · 월간은 업무진행이력 화면에서 봅니다(시안 4는 홈에 남김).</td></tr>
+    <tr><th><i class="dp">5</i></th><th>직원</th><td>우리 팀 사무실, 왼쪽 메뉴 「직원조직관리」</td><td>홈에는 「작업 중 직원 16 / 20명」 숫자만 두고, 사무실 그림은 직원조직관리에서 봅니다.</td></tr>
+    <tr><th><i class="dp">6</i></th><th>새로고침 · 도움말</th><td>상단바와 홈 양쪽</td><td>상단바에만 둡니다. 공유 파일의 새로고침은 REQ-270101-004에서 자동 갱신으로 바꾸기로 이미 정했습니다.</td></tr>
+   </tbody></table></div>
+  <p class="note" style="margin-top:10px">밋밋해 보이는 까닭도 같습니다. 구역 7개가 같은 흰 카드에 같은 파란 테두리 버튼으로 놓여 무엇이 먼저인지 드러나지 않습니다. 시안은 채운 버튼을 「메시지 보내기」 하나로 두고, 줄마다 보이는 버튼을 하나로 줄였습니다.</p>
+ </section>
+
+ <section>
+  <h2>2. 시안 4종 비교</h2>
+  <p class="lead">화면 길이와 누를 수 있는 것의 수는 1272 × 874 창 기준으로 잰 값입니다. 시안은 이 파일을 브라우저로 열어 쟀고, 지금 홈은 2027-01-01 미리보기에서 쟀습니다.</p>
+  <div class="tw"><table class="cmp">
+   <thead><tr><th>항목</th><th>지금 홈</th><th class="rec">1 결정 우선형 · 권장</th><th>2 현황판형</th><th>3 요청 시작형</th><th>4 흐름 타임라인형</th></tr></thead>
+   <tbody>
+    <tr><th>맨 위에 오는 것</th><td>요청 입력</td><td class="rec">결재 대기와 요청 입력을 나란히</td><td>요청 한 줄과 지표 4개</td><td>큰 요청 입력창</td><td>오늘의 흐름</td></tr>
+    <tr><th>결재 대기</th><td>종 아이콘 숫자뿐</td><td class="rec">가장 크게, 4건을 바로 결재</td><td>지표와 카드 6건</td><td>카드 3건</td><td>흐름 안에서 바로 결재</td></tr>
+    <tr><th>진행 상황</th><td>구역 3곳</td><td class="rec">「진행 중인 일」 한 구역</td><td>「프로젝트 진행」 카드</td><td>「이어서 하기」 3건</td><td>오른쪽 요약</td></tr>
+    <tr><th>지난 이력</th><td>구역 2곳</td><td class="rec">「오늘의 흐름」 5건</td><td>7일 막대와 오늘 집계</td><td>숫자 한 줄</td><td>날짜 띠와 시간순 목록</td></tr>
+    <tr><th>공유 파일</th><td>6건, 종류 칩 11개</td><td class="rec">5건, 종류는 선택 상자</td><td>4건, 종류는 선택 상자</td><td>3건</td><td>3건</td></tr>
+    <tr><th>화면 길이</th><td class="num" data-m="len0">1.94 화면</td><td class="rec num" data-m="len1">1.53 화면</td><td class="num" data-m="len2">1.25 화면</td><td class="num" data-m="len3">1.00 화면</td><td class="num" data-m="len4">1.13 화면</td></tr>
+    <tr><th>누를 수 있는 것</th><td class="num" data-m="n0">96개</td><td class="rec num" data-m="n1">31개</td><td class="num" data-m="n2">23개</td><td class="num" data-m="n3">17개</td><td class="num" data-m="n4">35개</td></tr>
+    <tr><th>화면 규칙</th><td>현황판형</td><td class="rec">현황판형 안에서 가능. 맨 위 요약 줄이 지표 줄 역할</td><td>현황판형 그대로</td><td>지표 줄이 없어 홈 예외를 적어야 함</td><td>2단 배치라 배치 계열을 바꾸거나 예외를 적어야 함</td></tr>
+    <tr><th>구현 규모(추정)</th><td>–</td><td class="rec">중. 구역 합치기 2건과 결재 대기 구역 신설</td><td>중. 지표 줄 신설과 카드 재배치</td><td>소~중. 구역을 줄이는 쪽</td><td>대. 이력 · 타임라인 · 결재를 한 줄기로 합침</td></tr>
+    <tr><th>잘 맞는 쓰임</th><td>–</td><td class="rec">밀린 결재를 먼저 처리하고 새 지시를 내림</td><td>전체 상황을 숫자로 먼저 훑음</td><td>홈을 지시 내리는 곳으로 씀</td><td>직원이 한 일을 따라가며 결정함</td></tr>
+    <tr><th>아쉬운 점</th><td>같은 기능이 여러 곳, 위계 없음</td><td class="rec">결재가 0건인 날은 패널을 한 줄로 줄이는 규칙이 필요</td><td>지금과 인상이 가장 비슷함</td><td>현황을 보려면 한 번 더 눌러야 함</td><td>건수가 많은 날 길어져 쪽 나눔이 필요</td></tr>
+   </tbody></table></div>
+  <p class="note" style="margin-top:10px">큰 숫자(결재 대기 14, 지표)는 32px입니다. 지금 글자 크기 7단계(12~24px)에 없는 값이라, 시안 1 · 2를 고르면 토큰 하나를 더해야 합니다.</p>
+ </section>
+
+ <section>
+  <h2>3. 가이드 추천</h2>
+  <p class="lead">시안 1 「결정 우선형」을 권합니다. 이 오피스에서 일이 멈추는 자리는 대표 결재인데, 지금 홈에서는 결재 14건이 종 아이콘 숫자로만 보입니다. 결재할 일을 맨 위로 올리면 개편 효과가 가장 크고, 지금 화면 규칙(현황판형) 안에서 만들 수 있습니다.</p>
+  <div class="opts">
+   <p>안 A: 시안 1 결정 우선형으로 진행 (권장)</p>
+   <p>안 B: 시안 2 현황판형으로 진행</p>
+   <p>안 C: 시안 3 요청 시작형으로 진행</p>
+   <p>안 D: 시안 4 흐름 타임라인형으로 진행</p>
+   <p class="why">권장사유: 결재할 일을 가장 먼저 보여 주는 안이 지금 홈에 없는 것을 채우면서 규칙 변경이 가장 적습니다.</p>
+  </div>
+  <p>이 추천은 한 가지를 가정합니다. 결재 14건이 쌓인 까닭이 홈에서 잘 안 보여서라는 것입니다. 결재를 디스코드나 결재함에서 따로 모아 처리하셔서 홈에서 볼 필요가 없다면 시안 2가 더 낫습니다.</p>
+  <p>시안은 섞을 수 있습니다. 예를 들어 시안 1의 맨 위 요약 줄을 시안 2의 지표 4칸으로 바꾸거나, 시안 1의 요청 입력을 시안 3처럼 크게 키울 수 있습니다.</p>
+ </section>
+
+ <section id="pick">
+  <h2>4. 고르기</h2>
+  <p class="lead">시안을 고르면 보낼 문장이 만들어집니다. 복사해서 채팅이나 AI 요청 입력줄에 붙여 넣어 주세요. 선택하신 안의 구현계획서는 별도 건으로 올립니다.</p>
+  <div class="pick">
+   <div>
+    <fieldset><legend>뼈대로 쓸 시안</legend>
+     <label><input type="radio" name="pk" value="1">시안 1 결정 우선형</label>
+     <label><input type="radio" name="pk" value="2">시안 2 현황판형</label>
+     <label><input type="radio" name="pk" value="3">시안 3 요청 시작형</label>
+     <label><input type="radio" name="pk" value="4">시안 4 흐름 타임라인형</label>
+    </fieldset>
+    <fieldset><legend>함께 넣을 것(선택)</legend>
+     <label><input type="checkbox" name="mx" value="시안 1의 결재 대기 강조 패널">시안 1의 결재 대기 강조 패널</label>
+     <label><input type="checkbox" name="mx" value="시안 2의 지표 4칸">시안 2의 지표 4칸</label>
+     <label><input type="checkbox" name="mx" value="시안 3의 큰 요청 입력창">시안 3의 큰 요청 입력창</label>
+     <label><input type="checkbox" name="mx" value="시안 4의 날짜 띠와 시간순 흐름">시안 4의 날짜 띠와 시간순 흐름</label>
+     <label><input type="checkbox" name="mx" value="우리 팀 사무실을 홈에 접힌 채로 남김">우리 팀 사무실을 홈에 접힌 채로 남김</label>
+    </fieldset>
+   </div>
+   <div>
+    <fieldset><legend>덧붙일 의견(선택)</legend><textarea id="memo" rows="3" placeholder="예) 공유 파일은 6건 그대로 보이게"></textarea></fieldset>
+    <div class="pick-out" id="out" aria-live="polite">뼈대로 쓸 시안을 하나 고르면 여기에 문장이 만들어집니다. 문장이 만들어지지 않는 곳(오피스 미리보기)에서는 「REQ-270101-006 홈 개편: 시안 1 결정 우선형으로 진행」처럼 적어 보내 주세요.</div>
+    <button class="b out" id="copy">문장 복사</button> <span class="note" id="copied"></span>
+   </div>
+  </div>
+ </section>
+
+ <section>
+  <h2>5. 이 시안이 다루지 않는 것</h2>
+  <p>상단바와 왼쪽 메뉴는 지금 그대로 그렸습니다(메뉴는 줄여서 그림). 상단바 「＋ 업무지시」를 홈에서 누르면 홈의 요청 입력으로 옮겨 가게 하는 것은 제안이며, 구현계획서에서 따로 정합니다.</p>
+  <p>화면 속 업무 · 문서 · 숫자는 2027-01-01 17:44 미리보기 홈에서 읽은 실제 값입니다. 프로젝트 줄의 「지금」 칸은 지금 홈이 이미 읽는 워크플로우 · 업무 자료로 채울 수 있는 값만 적었습니다.</p>
+  <p>어두운 테마는 그리지 않았습니다. 색은 모두 토큰이라 구현 때 어두운 테마 값으로 함께 바뀝니다.</p>
+ </section>
+</div>
+
+<script>
+(()=>{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NAMES=['','시안 1 결정 우선형','시안 2 현황판형','시안 3 요청 시작형','시안 4 흐름 타임라인형'],EMPTY=$('#out').textContent;
+function sentence(){const v=$('input[name=pk]:checked');if(!v)return '';const mix=$$('input[name=mx]:checked').map(i=>i.value),memo=$('#memo').value.trim();
+ return 'REQ-270101-006 홈 개편: '+NAMES[v.value]+'으로 진행.'+(mix.length?' 함께 넣을 것: '+mix.join(', ')+'.':'')+(memo?' 의견: '+memo:'');}
+function out(){$('#out').textContent=sentence()||EMPTY;$('#copied').textContent='';}
+$$('.pick input,.pick textarea').forEach(i=>i.addEventListener('input',out));
+$('#copy').addEventListener('click',async()=>{const s=sentence();if(!s){$('#copied').textContent='먼저 시안을 하나 골라 주세요.';return;}
+ try{await navigator.clipboard.writeText(s);$('#copied').textContent='복사했습니다.';}
+ catch{const r=document.createRange();r.selectNodeContents($('#out'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('#copied').textContent='문장을 선택했습니다. Cmd+C로 복사해 주세요.';}});
+/* 화면 안의 고르는 단추(종류 · 기간 · 날짜)는 눌림만 바뀜 */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-seg] button');if(b)$$('button',b.parentElement).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ if(e.target.closest('.app a'))e.preventDefault();
+ const c=e.target.closest('[data-choose]');if(c){$('input[name=pk][value="'+c.dataset.choose+'"]').checked=true;out();}});
+$$('input[name=rv]').forEach(r=>r.addEventListener('change',()=>{$('#main').scrollTop=0;}));
+document.addEventListener('keydown',e=>{const a=document.activeElement;if(!/^[0-4]$/.test(e.key)||a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!/radio|checkbox/.test(a.type)))return;$('#rv'+e.key).checked=true;$('#main').scrollTop=0;});
+})();
+</script>
+</body>
+</html>
